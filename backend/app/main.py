@@ -1,3 +1,4 @@
+# Path: backend/app/main.py
 """FastAPI app: health, stats, search, document router. OpenAPI at /docs.
 
 Security: CORS restricted to ALLOWED_ORIGINS (default localhost:5173),
@@ -22,12 +23,9 @@ from .search import keyword_search, semantic_search
 
 Base.metadata.create_all(bind=engine)
 
-
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Startup recovery: requeue documents stuck in UPLOADED/PROCESSING
-    # (e.g. the server crashed mid-processing). They are reset to UPLOADED
-    # and reprocessed in the background.
+
     from . import pipeline as _pipeline
     from .pipeline import process_document
     db = _pipeline.SessionLocal()
@@ -47,7 +45,6 @@ async def lifespan(app: FastAPI):
             pass
     yield
 
-
 app = FastAPI(title="AI Document Intelligence System",
               description="Upload invoices (PDF/image/spreadsheet/CSV), extract structured data, validate, search.",
               version="1.0.0", lifespan=lifespan)
@@ -55,7 +52,6 @@ app.add_middleware(CORSMiddleware, allow_origins=ALLOWED_ORIGINS,
                    allow_credentials=ALLOW_CREDENTIALS,
                    allow_methods=["*"], allow_headers=["*"])
 app.middleware("http")(rate_limit_middleware)
-
 
 @app.middleware("http")
 async def api_key_middleware(request: Request, call_next):
@@ -67,14 +63,11 @@ async def api_key_middleware(request: Request, call_next):
                                 status_code=401)
     return await call_next(request)
 
-
 app.include_router(documents_router)
-
 
 @app.get("/health")
 def health():
     return {"status": "ok", "service": "ai-document-intelligence"}
-
 
 @app.get("/api/stats")
 def stats(db: Session = Depends(get_db)):
@@ -90,14 +83,12 @@ def stats(db: Session = Depends(get_db)):
             "avg_confidence": round(float(avg_conf), 3) if avg_conf is not None else None,
             "total_amount": round(float(total_amount), 2) if total_amount else 0.0}
 
-
 def _paginate(query, skip: int, limit: int):
     """Clamp pagination params and return (total, items). limit max 100."""
     skip = max(skip, 0)
     limit = min(max(limit, 1), 100)
     total = query.count()
     return total, query.offset(skip).limit(limit).all()
-
 
 @app.get("/api/search")
 def search(q: str = "", supplier: str = "", status: str = "",
@@ -106,9 +97,20 @@ def search(q: str = "", supplier: str = "", status: str = "",
            db: Session = Depends(get_db)):
     """Keyword / TF-IDF semantic search. Paginated: ?skip=0&limit=20 (max 100).
     Response: {query, semantic, total, skip, limit, results: [...]}.
-    Status/supplier/total filters are pushed into the DB query; the TF-IDF
-    ranking itself runs over the filtered page's candidates (see
-    docs/architecture.md for the honest limits of the TF-IDF baseline)."""
+    Status/supplier/total filters are pushed into the DB query.
+    FIX (audit 2026-12-03): when `q` is given, filtering + ranking run over
+    ALL documents matching the DB filters FIRST, and pagination is applied
+    to the ranked results afterwards. The old code paginated the DB query
+    (default limit 20) before keyword/semantic ranking, so a match sitting
+    beyond the first page could never be found. `total` is now the number
+    of documents matching `q`, not the pre-search page size.
+    With no `q`, the DB query is still paginated directly (no ranking to do).
+    Note: ranking in Python over all filtered rows is fine at assignment
+    scale; for thousands of documents/day in production, push the keyword
+    filter into SQL (see list_documents) and use a vector index for
+    semantic search (docs/architecture.md)."""
+    skip = max(skip, 0)
+    limit = min(max(limit, 1), 100)
     query = db.query(Document).order_by(Document.created_at.desc())
     if status:
         query = query.filter(Document.status == status.upper())
@@ -121,30 +123,31 @@ def search(q: str = "", supplier: str = "", status: str = "",
             query = query.filter(ExtractionResult.total >= min_total)
         if max_total is not None:
             query = query.filter(ExtractionResult.total <= max_total)
-    total, docs = _paginate(query, skip, limit)
-    if q:
-        if semantic:
-            ranked = semantic_search(docs, q)
-            results = [{"document_id": d.id, "filename": d.filename, "status": d.status,
-                        "score": round(s, 3),
-                        "supplier": d.extraction.supplier_name if d.extraction else None,
-                        "invoice_number": d.extraction.invoice_number if d.extraction else None,
-                        "total": d.extraction.total if d.extraction else None}
-                       for d, s in ranked]
-        else:
-            results = [{"document_id": d.id, "filename": d.filename, "status": d.status,
-                        "score": 1.0,
-                        "supplier": d.extraction.supplier_name if d.extraction else None,
-                        "invoice_number": d.extraction.invoice_number if d.extraction else None,
-                        "total": d.extraction.total if d.extraction else None}
-                       for d in keyword_search(docs, q)]
-    else:
+    if not q:
+        total, docs = _paginate(query, skip, limit)
         results = [{"document_id": d.id, "filename": d.filename, "status": d.status,
                     "score": 1.0,
                     "supplier": d.extraction.supplier_name if d.extraction else None,
                     "invoice_number": d.extraction.invoice_number if d.extraction else None,
                     "total": d.extraction.total if d.extraction else None}
                    for d in docs]
+        return {"query": q, "semantic": semantic, "total": total,
+                "skip": skip, "limit": limit,
+                "count": len(results), "results": results}
+
+    candidates = query.all()
+    if semantic:
+        ranked = semantic_search(candidates, q)
+    else:
+        ranked = [(d, 1.0) for d in keyword_search(candidates, q)]
+    total = len(ranked)
+    page = ranked[skip:skip + limit]
+    results = [{"document_id": d.id, "filename": d.filename, "status": d.status,
+                "score": round(s, 3),
+                "supplier": d.extraction.supplier_name if d.extraction else None,
+                "invoice_number": d.extraction.invoice_number if d.extraction else None,
+                "total": d.extraction.total if d.extraction else None}
+               for d, s in page]
     return {"query": q, "semantic": semantic, "total": total,
-            "skip": max(skip, 0), "limit": min(max(limit, 1), 100),
+            "skip": skip, "limit": limit,
             "count": len(results), "results": results}
