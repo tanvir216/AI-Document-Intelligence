@@ -37,34 +37,34 @@ git push -u origin main
 
 ## Environment variables
 
-| Variable | Default | Purpose |
-|---|---|---|
-| `DATABASE_URL` | `sqlite:///./documents.db` | SQLite by default; PostgreSQL URL for production |
-| `OPENAI_API_KEY` | _(empty)_ | If set, LLM extraction path is enabled (see below) |
-| `OPENAI_MODEL` | `gpt-4o-mini` | LLM model for extraction |
-| `UPLOAD_DIR` | `./uploads` | Where uploaded files are stored |
-| `MAX_UPLOAD_MB` | `50` | Per-file upload limit |
-| `ALLOWED_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | CORS origins (comma-separated) |
-| `ALLOW_CREDENTIALS` | `false` | Send credentials only when origins are explicitly set + this is `true` |
-| `API_KEY` | _(empty)_ | If set, `/api/*` requires the `X-API-Key` header; off by default |
-| `TESSERACT_CMD` | _(auto)_ | Path to the tesseract binary if it is not on PATH |
+| Variable            | Default                                       | Purpose                                                                |
+| ------------------- | --------------------------------------------- | ---------------------------------------------------------------------- |
+| `DATABASE_URL`      | `sqlite:///./documents.db`                    | SQLite by default; PostgreSQL URL for production                       |
+| `OPENAI_API_KEY`    | _(empty)_                                     | If set, LLM extraction path is enabled (see below)                     |
+| `OPENAI_MODEL`      | `gpt-4o-mini`                                 | LLM model for extraction                                               |
+| `UPLOAD_DIR`        | `./uploads`                                   | Where uploaded files are stored                                        |
+| `MAX_UPLOAD_MB`     | `50`                                          | Per-file upload limit                                                  |
+| `ALLOWED_ORIGINS`   | `http://localhost:5173,http://127.0.0.1:5173` | CORS origins (comma-separated)                                         |
+| `ALLOW_CREDENTIALS` | `false`                                       | Send credentials only when origins are explicitly set + this is `true` |
+| `API_KEY`           | _(empty)_                                     | If set, `/api/*` requires the `X-API-Key` header; off by default       |
+| `TESSERACT_CMD`     | _(auto)_                                      | Path to the tesseract binary if it is not on PATH                      |
 
 ## API
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/health` | Health check |
-| POST | `/api/documents/upload` | Upload multiple files (multipart `files`) |
-| GET | `/api/documents` | Paginated list (`?status=&supplier=&q=&skip=0&limit=20`, max 100) → `{total, skip, limit, items}` |
-| GET | `/api/documents/{id}` | Document + extraction + validation errors |
-| GET | `/api/documents/{id}/status` | Processing status |
-| GET | `/api/documents/{id}/cross-check` | Cross-document check for one document |
-| GET | `/api/cross-verification` | All invoice-number groups with matched/mismatched fields |
-| PATCH | `/api/documents/{id}` | Manual correction incl. line items (re-validates + cross-checks, audited in history) |
-| POST | `/api/documents/{id}/reprocess` | Re-run processing |
-| DELETE | `/api/documents/{id}` | Delete document + file |
-| GET | `/api/search?q=&supplier=&status=&min_total=&max_total=&semantic=&skip=&limit=` | Keyword / TF-IDF semantic search, paginated → `{total, skip, limit, results}` |
-| GET | `/api/stats` | Totals, by-status counts, avg confidence |
+| Method | Endpoint                                                                        | Description                                                                                       |
+| ------ | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| GET    | `/health`                                                                       | Health check                                                                                      |
+| POST   | `/api/documents/upload`                                                         | Upload multiple files (multipart `files`)                                                         |
+| GET    | `/api/documents`                                                                | Paginated list (`?status=&supplier=&q=&skip=0&limit=20`, max 100) → `{total, skip, limit, items}` |
+| GET    | `/api/documents/{id}`                                                           | Document + extraction + validation errors                                                         |
+| GET    | `/api/documents/{id}/status`                                                    | Processing status                                                                                 |
+| GET    | `/api/documents/{id}/cross-check`                                               | Cross-document check for one document                                                             |
+| GET    | `/api/cross-verification`                                                       | All invoice-number groups with matched/mismatched fields                                          |
+| PATCH  | `/api/documents/{id}`                                                           | Manual correction incl. line items (re-validates + cross-checks, audited in history)              |
+| POST   | `/api/documents/{id}/reprocess`                                                 | Re-run processing                                                                                 |
+| DELETE | `/api/documents/{id}`                                                           | Delete document + file                                                                            |
+| GET    | `/api/search?q=&supplier=&status=&min_total=&max_total=&semantic=&skip=&limit=` | Keyword / TF-IDF semantic search, paginated → `{total, skip, limit, results}`                     |
+| GET    | `/api/stats`                                                                    | Totals, by-status counts, avg confidence                                                          |
 
 OpenAPI docs: `http://localhost:8000/docs`.
 
@@ -85,7 +85,7 @@ OpenAPI docs: `http://localhost:8000/docs`.
    LLM never overrides a rule-based value). **Missing/uncertain fields are
    returned as `null` with low confidence — values are never invented.**
    A challan with no subtotal/tax breakdown returns `subtotal=null,
-   tax=null` and is flagged NEEDS_REVIEW for the missing subtotal.
+tax=null` and is flagged NEEDS_REVIEW for the missing subtotal.
 3. **Validation** (`backend/app/validation.py`): missing required fields,
    subtotal+tax vs total (tolerance max(0.01, 1%) — only checked when tax is
    present; a missing tax is an error if subtotal ≠ total, a warning if
