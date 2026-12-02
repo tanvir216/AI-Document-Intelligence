@@ -1,0 +1,6 @@
+Invoice Number,Invoice Date,Supplier,Customer,Subtotal,Tax,Total
+INV-2026-014,2026-11-14,Wayne Enterprises,Contoso Ltd,$560.00,$56.00,$616.00
+
+Description,Qty,Unit Price,Amount
+Widget B,4,$50.00,$200.00
+Service Hours,3,$120.00,$360.00

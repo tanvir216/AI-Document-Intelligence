@@ -1,0 +1,508 @@
+[
+  {
+    "file": "invoice_01.pdf",
+    "invoice_number": "INV-2026-001",
+    "invoice_date": "2026-11-01",
+    "supplier_name": "Acme Supplies Ltd",
+    "customer_name": "Northwind Traders",
+    "subtotal": 300.0,
+    "tax": 30.0,
+    "total": 330.0,
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Widget A",
+        "quantity": 3,
+        "unit_price": 100.0,
+        "amount": 300.0
+      }
+    ]
+  },
+  {
+    "file": "invoice_02.pdf",
+    "invoice_number": "INV-2026-002",
+    "invoice_date": "2026-11-02",
+    "supplier_name": "Globex Corp",
+    "customer_name": "Contoso Ltd",
+    "subtotal": 230.0,
+    "tax": 23.0,
+    "total": 253.0,
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Widget B",
+        "quantity": 1,
+        "unit_price": 50.0,
+        "amount": 50.0
+      },
+      {
+        "description": "Monitor 24in",
+        "quantity": 1,
+        "unit_price": 180.0,
+        "amount": 180.0
+      }
+    ]
+  },
+  {
+    "file": "invoice_03.pdf",
+    "invoice_number": "INV-2026-003",
+    "invoice_date": "2026-11-03",
+    "supplier_name": "Initech LLC",
+    "customer_name": "Fabrikam Inc",
+    "subtotal": 585.0,
+    "tax": 58.5,
+    "total": 643.5,
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Widget A",
+        "quantity": 2,
+        "unit_price": 100.0,
+        "amount": 200.0
+      },
+      {
+        "description": "Monitor 24in",
+        "quantity": 2,
+        "unit_price": 180.0,
+        "amount": 360.0
+      },
+      {
+        "description": "Cable Set",
+        "quantity": 1,
+        "unit_price": 25.0,
+        "amount": 25.0
+      }
+    ]
+  },
+  {
+    "file": "invoice_04.pdf",
+    "invoice_number": "INV-2026-004",
+    "invoice_date": "2026-11-04",
+    "supplier_name": "Umbrella Trading",
+    "customer_name": "Adventure Works",
+    "subtotal": 770.0,
+    "tax": 77.0,
+    "total": 847.0,
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Monitor 24in",
+        "quantity": 4,
+        "unit_price": 180.0,
+        "amount": 720.0
+      },
+      {
+        "description": "Cable Set",
+        "quantity": 2,
+        "unit_price": 25.0,
+        "amount": 50.0
+      }
+    ]
+  },
+  {
+    "file": "invoice_05.pdf",
+    "invoice_number": "INV-2026-005",
+    "invoice_date": "2026-11-05",
+    "supplier_name": "Stark Industries",
+    "customer_name": "Northwind Traders",
+    "subtotal": 652.0,
+    "tax": 65.2,
+    "total": 717.2,
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Cable Set",
+        "quantity": 2,
+        "unit_price": 25.0,
+        "amount": 50.0
+      },
+      {
+        "description": "Gadget X",
+        "quantity": 4,
+        "unit_price": 75.5,
+        "amount": 302.0
+      },
+      {
+        "description": "Widget A",
+        "quantity": 3,
+        "unit_price": 100.0,
+        "amount": 300.0
+      }
+    ]
+  },
+  {
+    "file": "invoice_06.pdf",
+    "invoice_number": "INV-2026-006",
+    "invoice_date": "2026-11-06",
+    "supplier_name": "Wayne Enterprises",
+    "customer_name": "Contoso Ltd",
+    "subtotal": 330.0,
+    "tax": 33.0,
+    "total": 363.0,
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Widget B",
+        "quantity": 3,
+        "unit_price": 50.0,
+        "amount": 150.0
+      },
+      {
+        "description": "Monitor 24in",
+        "quantity": 1,
+        "unit_price": 180.0,
+        "amount": 180.0
+      }
+    ]
+  },
+  {
+    "file": "invoice_07.pdf",
+    "invoice_number": "INV-2026-007",
+    "invoice_date": "2026-11-07",
+    "supplier_name": "Hooli Inc",
+    "customer_name": "Fabrikam Inc",
+    "subtotal": 120.0,
+    "tax": 12.0,
+    "total": 132.0,
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Service Hours",
+        "quantity": 1,
+        "unit_price": 120.0,
+        "amount": 120.0
+      }
+    ]
+  },
+  {
+    "file": "invoice_08.pdf",
+    "invoice_number": "INV-2026-008",
+    "invoice_date": "2026-11-08",
+    "supplier_name": "Pied Piper Ltd",
+    "customer_name": "Adventure Works",
+    "subtotal": 251.5,
+    "tax": 25.15,
+    "total": 276.65,
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Gadget X",
+        "quantity": 3,
+        "unit_price": 75.5,
+        "amount": 226.5
+      },
+      {
+        "description": "Cable Set",
+        "quantity": 1,
+        "unit_price": 25.0,
+        "amount": 25.0
+      }
+    ]
+  },
+  {
+    "file": "invoice_09.pdf",
+    "invoice_number": "INV-2026-009",
+    "invoice_date": "2026-11-09",
+    "supplier_name": "Acme Supplies Ltd",
+    "customer_name": "Northwind Traders",
+    "subtotal": 685.0,
+    "tax": 68.5,
+    "total": 753.5,
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Cable Set",
+        "quantity": 1,
+        "unit_price": 25.0,
+        "amount": 25.0
+      },
+      {
+        "description": "Widget A",
+        "quantity": 3,
+        "unit_price": 100.0,
+        "amount": 300.0
+      },
+      {
+        "description": "Service Hours",
+        "quantity": 3,
+        "unit_price": 120.0,
+        "amount": 360.0
+      }
+    ]
+  },
+  {
+    "file": "invoice_10.pdf",
+    "invoice_number": "INV-2026-010",
+    "invoice_date": "2026-11-10",
+    "supplier_name": "Globex Corp",
+    "customer_name": "Contoso Ltd",
+    "subtotal": 380.0,
+    "tax": 38.0,
+    "total": 418.0,
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Monitor 24in",
+        "quantity": 1,
+        "unit_price": 180.0,
+        "amount": 180.0
+      },
+      {
+        "description": "Widget A",
+        "quantity": 2,
+        "unit_price": 100.0,
+        "amount": 200.0
+      }
+    ]
+  },
+  {
+    "file": "invoice_11.csv",
+    "invoice_number": "INV-2026-011",
+    "invoice_date": "2026-11-11",
+    "supplier_name": "Initech LLC",
+    "customer_name": "Fabrikam Inc",
+    "subtotal": 300.0,
+    "tax": 30.0,
+    "total": 330.0,
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Widget A",
+        "quantity": 1,
+        "unit_price": 100.0,
+        "amount": 100.0
+      },
+      {
+        "description": "Widget B",
+        "quantity": 4,
+        "unit_price": 50.0,
+        "amount": 200.0
+      }
+    ]
+  },
+  {
+    "file": "invoice_12.csv",
+    "invoice_number": "INV-2026-012",
+    "invoice_date": "2026-11-12",
+    "supplier_name": "Umbrella Trading",
+    "customer_name": "Adventure Works",
+    "subtotal": 466.5,
+    "tax": 46.65,
+    "total": 513.15,
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Service Hours",
+        "quantity": 2,
+        "unit_price": 120.0,
+        "amount": 240.0
+      },
+      {
+        "description": "Gadget X",
+        "quantity": 3,
+        "unit_price": 75.5,
+        "amount": 226.5
+      }
+    ]
+  },
+  {
+    "file": "invoice_13.csv",
+    "invoice_number": "INV-2026-013",
+    "invoice_date": "2026-11-13",
+    "supplier_name": "Stark Industries",
+    "customer_name": "Northwind Traders",
+    "subtotal": 201.0,
+    "tax": 20.1,
+    "total": 221.1,
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Widget B",
+        "quantity": 1,
+        "unit_price": 50.0,
+        "amount": 50.0
+      },
+      {
+        "description": "Gadget X",
+        "quantity": 2,
+        "unit_price": 75.5,
+        "amount": 151.0
+      }
+    ]
+  },
+  {
+    "file": "invoice_14.csv",
+    "invoice_number": "INV-2026-014",
+    "invoice_date": "2026-11-14",
+    "supplier_name": "Wayne Enterprises",
+    "customer_name": "Contoso Ltd",
+    "subtotal": 560.0,
+    "tax": 56.0,
+    "total": 616.0,
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Widget B",
+        "quantity": 4,
+        "unit_price": 50.0,
+        "amount": 200.0
+      },
+      {
+        "description": "Service Hours",
+        "quantity": 3,
+        "unit_price": 120.0,
+        "amount": 360.0
+      }
+    ]
+  },
+  {
+    "file": "invoice_15.xlsx",
+    "invoice_number": "INV-2026-015",
+    "invoice_date": "2026-11-15",
+    "supplier_name": "Hooli Inc",
+    "customer_name": "Fabrikam Inc",
+    "subtotal": 331.0,
+    "tax": 33.1,
+    "total": 364.1,
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Monitor 24in",
+        "quantity": 1,
+        "unit_price": 180.0,
+        "amount": 180.0
+      },
+      {
+        "description": "Gadget X",
+        "quantity": 2,
+        "unit_price": 75.5,
+        "amount": 151.0
+      }
+    ]
+  },
+  {
+    "file": "invoice_16.xlsx",
+    "invoice_number": "INV-2026-016",
+    "invoice_date": "2026-11-16",
+    "supplier_name": "Pied Piper Ltd",
+    "customer_name": "Adventure Works",
+    "subtotal": 302.0,
+    "tax": 30.2,
+    "total": 332.2,
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Gadget X",
+        "quantity": 4,
+        "unit_price": 75.5,
+        "amount": 302.0
+      }
+    ]
+  },
+  {
+    "file": "invoice_17.xlsx",
+    "invoice_number": "INV-2026-017",
+    "invoice_date": "2026-11-17",
+    "supplier_name": "Acme Supplies Ltd",
+    "customer_name": "Northwind Traders",
+    "subtotal": 400.0,
+    "tax": 40.0,
+    "total": 440.0,
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Widget A",
+        "quantity": 3,
+        "unit_price": 100.0,
+        "amount": 300.0
+      },
+      {
+        "description": "Widget B",
+        "quantity": 2,
+        "unit_price": 50.0,
+        "amount": 100.0
+      }
+    ]
+  },
+  {
+    "file": "invoice_18.png",
+    "invoice_number": "INV-2026-018",
+    "invoice_date": "2026-11-18",
+    "supplier_name": "Globex Corp",
+    "customer_name": "Contoso Ltd",
+    "subtotal": 820.0,
+    "tax": 82.0,
+    "total": 902.0,
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Service Hours",
+        "quantity": 3,
+        "unit_price": 120.0,
+        "amount": 360.0
+      },
+      {
+        "description": "Monitor 24in",
+        "quantity": 2,
+        "unit_price": 180.0,
+        "amount": 360.0
+      },
+      {
+        "description": "Widget B",
+        "quantity": 2,
+        "unit_price": 50.0,
+        "amount": 100.0
+      }
+    ]
+  },
+  {
+    "file": "invoice_19.png",
+    "invoice_number": "INV-2026-019",
+    "invoice_date": "2026-11-19",
+    "supplier_name": "Initech LLC",
+    "customer_name": "Fabrikam Inc",
+    "subtotal": 820.0,
+    "tax": 82.0,
+    "total": 902.0,
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Monitor 24in",
+        "quantity": 4,
+        "unit_price": 180.0,
+        "amount": 720.0
+      },
+      {
+        "description": "Cable Set",
+        "quantity": 4,
+        "unit_price": 25.0,
+        "amount": 100.0
+      }
+    ]
+  },
+  {
+    "file": "invoice_20.png",
+    "invoice_number": "INV-2026-020",
+    "invoice_date": "2026-11-20",
+    "supplier_name": "Umbrella Trading",
+    "customer_name": "Adventure Works",
+    "subtotal": 380.0,
+    "tax": 38.0,
+    "total": 418.0,
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Widget B",
+        "quantity": 4,
+        "unit_price": 50.0,
+        "amount": 200.0
+      },
+      {
+        "description": "Monitor 24in",
+        "quantity": 1,
+        "unit_price": 180.0,
+        "amount": 180.0
+      }
+    ]
+  }
+]

@@ -1,0 +1,6 @@
+Invoice Number,Invoice Date,Supplier,Customer,Subtotal,Tax,Total
+INV-2026-011,2026-11-11,Initech LLC,Fabrikam Inc,$300.00,$30.00,$330.00
+
+Description,Qty,Unit Price,Amount
+Widget A,1,$100.00,$100.00
+Widget B,4,$50.00,$200.00

@@ -1,0 +1,6 @@
+Invoice Number,Invoice Date,Supplier,Customer,Subtotal,Tax,Total
+INV-2026-012,2026-11-12,Umbrella Trading,Adventure Works,$466.50,$46.65,$513.15
+
+Description,Qty,Unit Price,Amount
+Service Hours,2,$120.00,$240.00
+Gadget X,3,$75.50,$226.50

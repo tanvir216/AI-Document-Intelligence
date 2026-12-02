@@ -1,0 +1,311 @@
+{
+  "documents": 20,
+  "successes": 17,
+  "failures": 3,
+  "success_rate": 0.85,
+  "failure_rate": 0.15,
+  "needs_review": 0,
+  "field_accuracy": {
+    "invoice_number": 1.0,
+    "invoice_date": 1.0,
+    "supplier_name": 1.0,
+    "customer_name": 1.0,
+    "subtotal": 1.0,
+    "tax": 1.0,
+    "total": 1.0,
+    "currency": 1.0,
+    "line_items": 1.0
+  },
+  "overall_accuracy": 1.0,
+  "avg_processing_time_s": 0.049,
+  "total_processing_time_s": 0.98,
+  "details": [
+    {
+      "file": "invoice_01.pdf",
+      "fields": {
+        "invoice_number": true,
+        "invoice_date": true,
+        "supplier_name": true,
+        "customer_name": true,
+        "subtotal": true,
+        "tax": true,
+        "total": true,
+        "currency": true,
+        "line_items": true
+      },
+      "validation_errors": 0,
+      "time_s": 0.126
+    },
+    {
+      "file": "invoice_02.pdf",
+      "fields": {
+        "invoice_number": true,
+        "invoice_date": true,
+        "supplier_name": true,
+        "customer_name": true,
+        "subtotal": true,
+        "tax": true,
+        "total": true,
+        "currency": true,
+        "line_items": true
+      },
+      "validation_errors": 0,
+      "time_s": 0.002
+    },
+    {
+      "file": "invoice_03.pdf",
+      "fields": {
+        "invoice_number": true,
+        "invoice_date": true,
+        "supplier_name": true,
+        "customer_name": true,
+        "subtotal": true,
+        "tax": true,
+        "total": true,
+        "currency": true,
+        "line_items": true
+      },
+      "validation_errors": 0,
+      "time_s": 0.002
+    },
+    {
+      "file": "invoice_04.pdf",
+      "fields": {
+        "invoice_number": true,
+        "invoice_date": true,
+        "supplier_name": true,
+        "customer_name": true,
+        "subtotal": true,
+        "tax": true,
+        "total": true,
+        "currency": true,
+        "line_items": true
+      },
+      "validation_errors": 0,
+      "time_s": 0.002
+    },
+    {
+      "file": "invoice_05.pdf",
+      "fields": {
+        "invoice_number": true,
+        "invoice_date": true,
+        "supplier_name": true,
+        "customer_name": true,
+        "subtotal": true,
+        "tax": true,
+        "total": true,
+        "currency": true,
+        "line_items": true
+      },
+      "validation_errors": 0,
+      "time_s": 0.002
+    },
+    {
+      "file": "invoice_06.pdf",
+      "fields": {
+        "invoice_number": true,
+        "invoice_date": true,
+        "supplier_name": true,
+        "customer_name": true,
+        "subtotal": true,
+        "tax": true,
+        "total": true,
+        "currency": true,
+        "line_items": true
+      },
+      "validation_errors": 0,
+      "time_s": 0.002
+    },
+    {
+      "file": "invoice_07.pdf",
+      "fields": {
+        "invoice_number": true,
+        "invoice_date": true,
+        "supplier_name": true,
+        "customer_name": true,
+        "subtotal": true,
+        "tax": true,
+        "total": true,
+        "currency": true,
+        "line_items": true
+      },
+      "validation_errors": 0,
+      "time_s": 0.002
+    },
+    {
+      "file": "invoice_08.pdf",
+      "fields": {
+        "invoice_number": true,
+        "invoice_date": true,
+        "supplier_name": true,
+        "customer_name": true,
+        "subtotal": true,
+        "tax": true,
+        "total": true,
+        "currency": true,
+        "line_items": true
+      },
+      "validation_errors": 0,
+      "time_s": 0.002
+    },
+    {
+      "file": "invoice_09.pdf",
+      "fields": {
+        "invoice_number": true,
+        "invoice_date": true,
+        "supplier_name": true,
+        "customer_name": true,
+        "subtotal": true,
+        "tax": true,
+        "total": true,
+        "currency": true,
+        "line_items": true
+      },
+      "validation_errors": 0,
+      "time_s": 0.002
+    },
+    {
+      "file": "invoice_10.pdf",
+      "fields": {
+        "invoice_number": true,
+        "invoice_date": true,
+        "supplier_name": true,
+        "customer_name": true,
+        "subtotal": true,
+        "tax": true,
+        "total": true,
+        "currency": true,
+        "line_items": true
+      },
+      "validation_errors": 0,
+      "time_s": 0.002
+    },
+    {
+      "file": "invoice_11.csv",
+      "fields": {
+        "invoice_number": true,
+        "invoice_date": true,
+        "supplier_name": true,
+        "customer_name": true,
+        "subtotal": true,
+        "tax": true,
+        "total": true,
+        "currency": true,
+        "line_items": true
+      },
+      "validation_errors": 0,
+      "time_s": 0.001
+    },
+    {
+      "file": "invoice_12.csv",
+      "fields": {
+        "invoice_number": true,
+        "invoice_date": true,
+        "supplier_name": true,
+        "customer_name": true,
+        "subtotal": true,
+        "tax": true,
+        "total": true,
+        "currency": true,
+        "line_items": true
+      },
+      "validation_errors": 0,
+      "time_s": 0.0
+    },
+    {
+      "file": "invoice_13.csv",
+      "fields": {
+        "invoice_number": true,
+        "invoice_date": true,
+        "supplier_name": true,
+        "customer_name": true,
+        "subtotal": true,
+        "tax": true,
+        "total": true,
+        "currency": true,
+        "line_items": true
+      },
+      "validation_errors": 0,
+      "time_s": 0.0
+    },
+    {
+      "file": "invoice_14.csv",
+      "fields": {
+        "invoice_number": true,
+        "invoice_date": true,
+        "supplier_name": true,
+        "customer_name": true,
+        "subtotal": true,
+        "tax": true,
+        "total": true,
+        "currency": true,
+        "line_items": true
+      },
+      "validation_errors": 0,
+      "time_s": 0.0
+    },
+    {
+      "file": "invoice_15.xlsx",
+      "fields": {
+        "invoice_number": true,
+        "invoice_date": true,
+        "supplier_name": true,
+        "customer_name": true,
+        "subtotal": true,
+        "tax": true,
+        "total": true,
+        "currency": true,
+        "line_items": true
+      },
+      "validation_errors": 0,
+      "time_s": 0.641
+    },
+    {
+      "file": "invoice_16.xlsx",
+      "fields": {
+        "invoice_number": true,
+        "invoice_date": true,
+        "supplier_name": true,
+        "customer_name": true,
+        "subtotal": true,
+        "tax": true,
+        "total": true,
+        "currency": true,
+        "line_items": true
+      },
+      "validation_errors": 0,
+      "time_s": 0.007
+    },
+    {
+      "file": "invoice_17.xlsx",
+      "fields": {
+        "invoice_number": true,
+        "invoice_date": true,
+        "supplier_name": true,
+        "customer_name": true,
+        "subtotal": true,
+        "tax": true,
+        "total": true,
+        "currency": true,
+        "line_items": true
+      },
+      "validation_errors": 0,
+      "time_s": 0.007
+    },
+    {
+      "file": "invoice_18.png",
+      "error": "OCR produced no text from image (tesseract may be missing or image unreadable)",
+      "fields": {}
+    },
+    {
+      "file": "invoice_19.png",
+      "error": "OCR produced no text from image (tesseract may be missing or image unreadable)",
+      "fields": {}
+    },
+    {
+      "file": "invoice_20.png",
+      "error": "OCR produced no text from image (tesseract may be missing or image unreadable)",
+      "fields": {}
+    }
+  ]
+}

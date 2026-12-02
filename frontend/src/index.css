@@ -1,0 +1,25 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #f4f6f8; color: #1a1a1a; }
+.app { max-width: 1000px; margin: 0 auto; padding: 24px 16px 64px; }
+header h1 { margin: 0; font-size: 28px; }
+header p { color: #555; margin: 4px 0 16px; }
+.card { background: #fff; border: 1px solid #ddd; border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+.stats { display: flex; gap: 24px; flex-wrap: wrap; margin-bottom: 16px; color: #333; }
+.notice { background: #fff8e1; border: 1px solid #f0c36d; padding: 10px; border-radius: 8px; margin-bottom: 16px; }
+.drop { border: 2px dashed #aaa; border-radius: 8px; padding: 20px; text-align: center; color: #555; }
+.drop.active { border-color: #2563eb; background: #eff6ff; }
+.search { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+.search input[type=text], .search input:not([type=checkbox]) { flex: 1; min-width: 220px; padding: 8px; }
+input, select { padding: 8px; border: 1px solid #ccc; border-radius: 6px; }
+button { padding: 8px 14px; border: 1px solid #ccc; background: #fff; border-radius: 6px; cursor: pointer; }
+button:hover { background: #eee; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 8px; border-bottom: 1px solid #eee; font-size: 14px; }
+.badge { padding: 2px 8px; border-radius: 999px; font-size: 12px; background: #eee; }
+.badge.ok { background: #dcfce7; } .badge.warn { background: #fef3c7; }
+.badge.bad { background: #fee2e2; } .badge.info { background: #dbeafe; }
+pre { background: #111827; color: #e5e7eb; padding: 12px; border-radius: 8px; overflow: auto; font-size: 13px; }
+pre.text { background: #f9fafb; color: #111; border: 1px solid #ddd; white-space: pre-wrap; }
+.errors { background: #fef3c7; border: 1px solid #f0c36d; padding: 10px; border-radius: 8px; }
+.form { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin: 10px 0; }
+.form label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }

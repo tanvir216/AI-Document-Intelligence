@@ -1,0 +1,6 @@
+Invoice Number,Invoice Date,Supplier,Customer,Subtotal,Tax,Total
+INV-2026-013,2026-11-13,Stark Industries,Northwind Traders,$201.00,$20.10,$221.10
+
+Description,Qty,Unit Price,Amount
+Widget B,1,$50.00,$50.00
+Gadget X,2,$75.50,$151.00
