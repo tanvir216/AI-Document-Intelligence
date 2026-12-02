@@ -197,6 +197,6 @@ data/evaluation/    labeled synthetic dataset (24 docs) + ground_truth.json
 ## Walkthrough video
 
 `docs/walkthrough.mp4` — a real screen recording of the working app
-(backend + frontend running locally): uploading the 7 sample invoices,
+(backend + frontend running locally, 2:21, 1.6 MB): uploading the 7 sample invoices,
 a COMPLETED document, a NEEDS_REVIEW document, search, and a manual
 correction. See `docs/walkthrough-script.md` for the shot list.
