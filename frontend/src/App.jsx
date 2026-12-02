@@ -18,7 +18,8 @@ export default function App() {
   const refresh = useCallback(async () => {
     try {
       const [list, st] = await Promise.all([api.list(statusFilter ? { status: statusFilter } : {}), api.stats()])
-      setDocs(list); setStats(st)
+      // GET /api/documents is paginated: {total, skip, limit, items}.
+      setDocs(Array.isArray(list) ? list : (list.items || [])); setStats(st)
     } catch (e) { setNotice('Backend not reachable — start it on port 8000. ' + e.message) }
   }, [statusFilter])
 
@@ -60,10 +61,30 @@ export default function App() {
     for (const k of ['subtotal', 'tax', 'total']) {
       if (form[k] !== undefined && form[k] !== '' && form[k] !== null) patch[k] = Number(form[k])
     }
+    if (form.line_items !== undefined) {
+      patch.line_items = (form.line_items || []).map(it => ({
+        description: it.description || null,
+        quantity: it.quantity === '' || it.quantity == null ? null : Number(it.quantity),
+        unit_price: it.unit_price === '' || it.unit_price == null ? null : Number(it.unit_price),
+        amount: it.amount === '' || it.amount == null ? null : Number(it.amount),
+      }))
+    }
     const updated = await api.correct(selected.id, patch)
     setSelected(updated); setForm(updated.extraction || {})
     setNotice('Correction saved and re-validated.')
     refresh()
+  }
+
+  function setLineItem(i, key, value) {
+    const items = [...(form.line_items || [])]
+    items[i] = { ...items[i], [key]: value }
+    setForm({ ...form, line_items: items })
+  }
+  function addLineItem() {
+    setForm({ ...form, line_items: [...(form.line_items || []), { description: '', quantity: 1, unit_price: 0, amount: 0 }] })
+  }
+  function removeLineItem(i) {
+    setForm({ ...form, line_items: (form.line_items || []).filter((_, j) => j !== i) })
   }
 
   async function reprocess(id) {
@@ -149,6 +170,19 @@ export default function App() {
           </div>
           <button onClick={saveCorrection} className="primary">Save correction</button>{' '}
           <button onClick={() => setSelected(null)}>Close</button>
+          <h3>Line items</h3>
+          <table><thead><tr><th>Description</th><th>Qty</th><th>Unit price</th><th>Amount</th><th></th></tr></thead>
+            <tbody>{(form.line_items || []).map((it, i) => (
+              <tr key={i}>
+                <td><input value={it.description ?? ''} onChange={e => setLineItem(i, 'description', e.target.value)} /></td>
+                <td><input type="number" step="any" value={it.quantity ?? ''} onChange={e => setLineItem(i, 'quantity', e.target.value)} /></td>
+                <td><input type="number" step="0.01" value={it.unit_price ?? ''} onChange={e => setLineItem(i, 'unit_price', e.target.value)} /></td>
+                <td><input type="number" step="0.01" value={it.amount ?? ''} onChange={e => setLineItem(i, 'amount', e.target.value)} /></td>
+                <td><button onClick={() => removeLineItem(i)}>Remove</button></td>
+              </tr>))}
+            </tbody></table>
+          <button onClick={addLineItem}>Add line item</button>
+          {(form.line_items || []).length === 0 && <p>No line items — add one above.</p>}
           {selected.extracted_text && <><h3>Extracted text</h3><pre className="text">{selected.extracted_text}</pre></>}
         </section>
       )}

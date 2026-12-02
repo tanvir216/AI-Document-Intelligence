@@ -1,10 +1,12 @@
 # AI Disclosure
 
-- **AI-assisted development:** an AI coding assistant (Muse) was used to
-  scaffold and draft code, tests, documentation and this disclosure, working
-  from the assignment PDF and the developer's instructions. The developer
-  reviewed the output, ran the test suite, the evaluation scripts and a live
-  backend smoke test, and fixed failures before submission.
+- **AI-assisted development:** the assistant that built this system is
+  **Muse, Meta's personal AI agent, powered by the Muse Spark model**. It
+  scaffolded and drafted code, tests, documentation and this disclosure,
+  working from the assignment PDF and the developer's instructions. No other
+  AI tool was used to build this system. The developer reviewed the output,
+  ran the test suite, the evaluation scripts and a live backend smoke test,
+  and fixed failures before submission.
 - **AI in the product (runtime):** the system has two extraction paths.
   1. **Default — deterministic rule-based extractor** (`backend/app/extraction.py`):
      regex-based, no AI model involved, runs offline.
