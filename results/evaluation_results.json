@@ -17,8 +17,8 @@
     "line_items": 1.0
   },
   "overall_accuracy": 1.0,
-  "avg_processing_time_s": 0.049,
-  "total_processing_time_s": 0.98,
+  "avg_processing_time_s": 0.16,
+  "total_processing_time_s": 3.206,
   "details": [
     {
       "file": "invoice_01.pdf",
@@ -34,7 +34,7 @@
         "line_items": true
       },
       "validation_errors": 0,
-      "time_s": 0.126
+      "time_s": 0.373
     },
     {
       "file": "invoice_02.pdf",
@@ -50,7 +50,7 @@
         "line_items": true
       },
       "validation_errors": 0,
-      "time_s": 0.002
+      "time_s": 0.003
     },
     {
       "file": "invoice_03.pdf",
@@ -82,7 +82,7 @@
         "line_items": true
       },
       "validation_errors": 0,
-      "time_s": 0.002
+      "time_s": 0.003
     },
     {
       "file": "invoice_05.pdf",
@@ -114,7 +114,7 @@
         "line_items": true
       },
       "validation_errors": 0,
-      "time_s": 0.002
+      "time_s": 0.003
     },
     {
       "file": "invoice_07.pdf",
@@ -130,7 +130,7 @@
         "line_items": true
       },
       "validation_errors": 0,
-      "time_s": 0.002
+      "time_s": 0.003
     },
     {
       "file": "invoice_08.pdf",
@@ -178,7 +178,7 @@
         "line_items": true
       },
       "validation_errors": 0,
-      "time_s": 0.002
+      "time_s": 0.006
     },
     {
       "file": "invoice_11.csv",
@@ -258,7 +258,7 @@
         "line_items": true
       },
       "validation_errors": 0,
-      "time_s": 0.641
+      "time_s": 2.578
     },
     {
       "file": "invoice_16.xlsx",

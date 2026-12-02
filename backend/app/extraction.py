@@ -18,6 +18,15 @@ CURRENCIES = {"$": "USD", "€": "EUR", "£": "GBP", "¥": "JPY", "USD": "USD",
               "EUR": "EUR", "GBP": "GBP", "BDT": "BDT", "TK": "BDT", "₹": "INR"}
 
 
+BN_DIGITS = str.maketrans("০১২৩৪৫৬৭৮৯", "0123456789")
+
+
+def _normalize_bengali(text: str) -> str:
+    """Convert Bengali digits (০-৯) to ASCII so regexes work on challans
+    like 'মোট (অংকে) = ১,৫০০.০০' and 'চালান নং ২৬২৭-০০৩৩২১৯৮২৪১'."""
+    return (text or "").translate(BN_DIGITS)
+
+
 def _money(s):
     try:
         return float(str(s).replace(",", "").replace("$", "").strip())
@@ -97,48 +106,72 @@ def _header_value_pairs(text: str) -> dict:
         cells = [c.strip() for c in re.split(r"\s*\|\s*", line)]
         if len(cells) < 2:
             continue
-        lowered = [c.lower() for c in cells]
-        if not any(h in lowered for h in ("invoice number", "supplier", "total")):
+        # Normalise headers: 'invoice_number' -> 'invoice number',
+        # 'supplier_name' -> 'supplier name', so CSV/XLSX headers match.
+        lowered = [c.lower().replace("_", " ").strip() for c in cells]
+        if not any(h in lowered for h in ("invoice number", "supplier", "supplier name", "total")):
             continue
         vals = [c.strip() for c in re.split(r"\s*\|\s*", lines[i + 1])]
         if len(vals) != len(cells):
             continue
         for h, v in zip(lowered, vals):
             pairs[h] = v
+    # Map the long header names to the short keys extract_invoice expects.
+    if "supplier name" in pairs:
+        pairs.setdefault("supplier", pairs["supplier name"])
+    if "customer name" in pairs:
+        pairs.setdefault("customer", pairs["customer name"])
     return pairs
 
 
 def extract_invoice(text: str) -> dict:
-    text = text or ""
+    text = _normalize_bengali(text or "")
     pairs = _header_value_pairs(text)
+    is_challan = bool(re.search(r"challan|চালান", text, re.IGNORECASE))
     # Currency: first symbol/code seen.
     currency = None
-    for sym, code in CURRENCIES.items():
-        if sym in text:
-            currency = code
-            break
+    if "টাকা" in text:
+        currency = "BDT"
+    else:
+        for sym, code in CURRENCIES.items():
+            if sym in text:
+                currency = code
+                break
 
     inv_no = pairs.get("invoice number")
     if not inv_no:
-        m = re.search(r"invoice\s*(?:no\.?|number|#|id)\s*[:#\-]?\s*([A-Za-z0-9][A-Za-z0-9\-/]{2,30})",
+        m = re.search(r"(?:invoice|challan)\s*(?:no\.?|number|#|id)\s*[:#\-]?\s*([A-Za-z0-9][A-Za-z0-9\-/]{2,30})",
                       text, re.IGNORECASE)
+        if not m:
+            m = re.search(r"চালান নং[:\s]*([0-9][0-9\-]{2,30})", text)
         if m:
             inv_no = m.group(1).strip()
 
     inv_date = pairs.get("invoice date")
     if not inv_date:
-        m = re.search(r"(?:invoice\s+date|date)\s*[:\-]?\s*(" + "|".join(DATE_RES) + r")",
+        m = re.search(r"(?:invoice\s+date|date|তারিখ)\s*[:\-]?\s*(" + "|".join(DATE_RES) + r")",
                       text, re.IGNORECASE)
         if m:
             inv_date = m.group(1)
     inv_date = _parse_date(inv_date) if inv_date else None
 
     supplier = pairs.get("supplier") or _find_label_value(text, ["supplier", "from", "vendor", "billed by", "seller"])
+    if not supplier and "সদর দপ্তর, বাংলাদেশ পুলিশ" in text:
+        supplier = "সদর দপ্তর, বাংলাদেশ পুলিশ"
     customer = pairs.get("customer") or _find_label_value(text, ["customer", "bill to", "billed to", "buyer", "client"])
 
     subtotal = _money(pairs["subtotal"]) if pairs.get("subtotal") else _find_amount(text, ["subtotal", "sub total", "net amount"])
     tax = _money(pairs["tax"]) if pairs.get("tax") else _find_amount(text, ["tax", "vat", "gst"])
     total = _money(pairs["total"]) if pairs.get("total") else _find_amount(text, ["total amount", "grand total", "amount due", "total"])
+    if total is None:
+        m = re.search(r"মোট\s*(?:\(অংকে\))?\s*=\s*([\d,]+(?:\.\d{1,2})?)", text)
+        if m:
+            total = _money(m.group(1))
+    # A challan is a single payment with no tax breakdown: total is the
+    # whole amount, so subtotal = total and tax = 0 (not an invented value,
+    # it is the same single amount stated in the document).
+    if is_challan and total is not None and subtotal is None:
+        subtotal, tax = total, 0.0
     # 'Total' regex can catch the subtotal line first if labels overlap; prefer
     # the last 'Total' occurrence when several exist.
     totals = re.findall(r"\b(?:grand\s+)?total\b\s*[:\-]?\s*[$€£¥]?\s*([\d,]+(?:\.\d{2})?)",

@@ -27,6 +27,28 @@ def test_missing_fields_are_null_not_invented():
     assert ext["field_confidences"]["invoice_number"] == 0.0
 
 
+def test_csv_header_with_underscores():
+    text = ("invoice_number | invoice_date | supplier_name | customer_name | subtotal | tax | total | currency\n"
+            "INV-2026-077 | 2026-11-28 | Green Grocery | Tanvir Ahammed | 1200 | 120 | 1320 | BDT")
+    ext = extract_invoice(text)
+    assert ext["invoice_number"] == "INV-2026-077"
+    assert ext["invoice_date"] == "2026-11-28"
+    assert ext["supplier_name"] == "Green Grocery"
+    assert ext["customer_name"] == "Tanvir Ahammed"
+    assert ext["total"] == 1320.0
+
+
+def test_challan_number_and_bengali_digits():
+    text = ("চালান নং ২৬২৭-০০৩৩২১৯৮২৪১\nতারিখ: ০১/১২/২০২৬ খ্রি.\n"
+            "সদর দপ্তর, বাংলাদেশ পুলিশ\nমোট (অংকে) = ১,৫০০.০০\nটাকা (কথায়): এক হাজার পাঁচ শত টাকা")
+    ext = extract_invoice(text)
+    assert ext["invoice_number"] == "2627-00332198241"
+    assert ext["invoice_date"] == "2026-12-01"
+    assert ext["total"] == 1500.0
+    assert ext["currency"] == "BDT"
+    assert ext["supplier_name"] == "সদর দপ্তর, বাংলাদেশ পুলিশ"
+
+
 def test_empty_text_returns_all_null():
     ext = extract_invoice("")
     assert ext["invoice_number"] is None

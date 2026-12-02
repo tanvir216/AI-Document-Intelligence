@@ -9,8 +9,8 @@ Measured by running `scripts/evaluate.py` (real extractor + validator) over the 
 - Failures: **3** (15.0%)
 - Documents flagged needs_review: **0**
 - Overall field accuracy: **100.0%**
-- Average processing time per document: **0.049 s**
-- Total processing time: **0.98 s**
+- Average processing time per document: **0.16 s**
+- Total processing time: **3.206 s**
 
 ## Field accuracy
 
@@ -30,21 +30,21 @@ Measured by running `scripts/evaluate.py` (real extractor + validator) over the 
 
 | File | Validation errors | Time (s) |
 |---|---|---|
-| invoice_01.pdf | 0 | 0.126 |
-| invoice_02.pdf | 0 | 0.002 |
+| invoice_01.pdf | 0 | 0.373 |
+| invoice_02.pdf | 0 | 0.003 |
 | invoice_03.pdf | 0 | 0.002 |
-| invoice_04.pdf | 0 | 0.002 |
+| invoice_04.pdf | 0 | 0.003 |
 | invoice_05.pdf | 0 | 0.002 |
-| invoice_06.pdf | 0 | 0.002 |
-| invoice_07.pdf | 0 | 0.002 |
+| invoice_06.pdf | 0 | 0.003 |
+| invoice_07.pdf | 0 | 0.003 |
 | invoice_08.pdf | 0 | 0.002 |
 | invoice_09.pdf | 0 | 0.002 |
-| invoice_10.pdf | 0 | 0.002 |
+| invoice_10.pdf | 0 | 0.006 |
 | invoice_11.csv | 0 | 0.001 |
 | invoice_12.csv | 0 | 0.0 |
 | invoice_13.csv | 0 | 0.0 |
 | invoice_14.csv | 0 | 0.0 |
-| invoice_15.xlsx | 0 | 0.641 |
+| invoice_15.xlsx | 0 | 2.578 |
 | invoice_16.xlsx | 0 | 0.007 |
 | invoice_17.xlsx | 0 | 0.007 |
 | invoice_18.png | failed |  |
