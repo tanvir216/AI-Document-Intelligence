@@ -1,20 +1,26 @@
-fastapi==0.115.6
-uvicorn[standard]==0.34.0
-sqlalchemy==2.0.36
-pydantic==2.10.4
-pydantic-settings==2.7.0
-python-multipart==0.0.20
-PyMuPDF==1.25.1
-pdfplumber==0.11.5
-pytesseract==0.3.13
-Pillow==11.1.0
-openpyxl==3.1.5
-pandas==2.2.3
-scikit-learn==1.6.0
-numpy==2.2.1
-reportlab==4.2.5
-matplotlib==3.9.3
-httpx==0.28.1
-openai==1.59.6
-python-dateutil==2.9.0
-pytest==8.3.4
+# Python 3.12+ compatible, including Python 3.14.
+# The old pins (pandas 2.2.3, Pillow 11.1.0, numpy 2.2.1, scikit-learn 1.6.0,
+# matplotlib 3.9.3) have no Python 3.14 wheel, so pip tried to compile
+# pandas from source and failed without Visual Studio / vswhere.exe.
+# The versions below are verified to have cp314 win_amd64 wheels on PyPI.
+# pandas is kept <3 on purpose: pandas 3.x has breaking API changes.
+fastapi>=0.115.6
+uvicorn[standard]>=0.34.0
+sqlalchemy>=2.0.36
+pydantic>=2.11
+pydantic-settings>=2.7.0
+python-multipart>=0.0.20
+PyMuPDF>=1.26
+pdfplumber>=0.11.5
+pytesseract>=0.3.13
+Pillow==11.3.0
+openpyxl>=3.1.5
+pandas==2.3.3
+scikit-learn==1.7.2
+numpy==2.3.3
+reportlab>=4.2.5
+matplotlib>=3.10
+httpx>=0.28.1
+openai>=1.59.6
+python-dateutil>=2.9.0
+pytest>=8.3.4
