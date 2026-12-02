@@ -53,11 +53,30 @@ def _preprocess_image_for_ocr(image):
     return ImageOps.autocontrast(g)
 
 
+def _tesseract_cmd():
+    """Find the tesseract binary even when it is not on PATH.
+
+    On Windows the UB-Mannheim installer puts it at
+    C:\\Program Files\\Tesseract-OCR\\tesseract.exe but does not always
+    add it to PATH, which is why OCR failed with 'not in your PATH'
+    even though Tesseract was installed. TESSERACT_CMD env var wins.
+    """
+    for cand in (os.environ.get("TESSERACT_CMD"),
+                 r"C:\Program Files\Tesseract-OCR\tesseract.exe",
+                 r"C:\Program Files (x86)\Tesseract-OCR\tesseract.exe"):
+        if cand and os.path.exists(cand):
+            return cand
+    return None
+
+
 def ocr_image(image) -> str:
     """OCR a Pillow image. Returns '' (with a warning) if tesseract is unavailable."""
     try:
         import pytesseract
         from PIL import Image
+        cmd = _tesseract_cmd()
+        if cmd:
+            pytesseract.pytesseract.tesseract_cmd = cmd
         if image.mode not in ("RGB", "L"):
             image = image.convert("RGB")
         return pytesseract.image_to_string(_preprocess_image_for_ocr(image)) or ""
