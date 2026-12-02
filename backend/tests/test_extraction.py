@@ -46,7 +46,12 @@ def test_challan_number_and_bengali_digits():
     assert ext["invoice_date"] == "2026-12-01"
     assert ext["total"] == 1500.0
     assert ext["currency"] == "BDT"
-    assert ext["supplier_name"] == "সদর দপ্তর, বাংলাদেশ পুলিশ"
+    # No generic supplier label is present in this text, so the supplier must
+    # stay null — the old hard-coded "বাংলাদেশ পুলিশ" string is gone.
+    assert ext["supplier_name"] is None
+    # A challan has no subtotal/tax breakdown: never invent subtotal=total/tax=0.
+    assert ext["subtotal"] is None
+    assert ext["tax"] is None
 
 
 def test_empty_text_returns_all_null():

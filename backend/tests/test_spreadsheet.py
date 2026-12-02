@@ -51,6 +51,22 @@ def test_pdf_text_extraction(tmp_path):
     assert "INV-2026-001" in text and pages == 2
 
 
+def test_xls_parsing(tmp_path):
+    import xlwt
+    p = tmp_path / "inv.xls"
+    wb = xlwt.Workbook()
+    ws = wb.add_sheet("Invoices")
+    ws.write(0, 0, "Invoice Number"); ws.write(0, 1, "Supplier"); ws.write(0, 2, "Total")
+    ws.write(1, 0, "INV-XLS-1"); ws.write(1, 1, "Acme"); ws.write(1, 2, 385.00)
+    wb.save(str(p))
+    text, sheets = extract_spreadsheet_text(str(p))
+    assert "INV-XLS-1" in text and "Acme" in text
+    from app.extraction import extract_invoice
+    ext = extract_invoice(text)
+    assert ext["invoice_number"] == "INV-XLS-1"
+    assert ext["total"] == 385.00
+
+
 def test_extract_text_dispatch_csv(tmp_path):
     p = tmp_path / "x.csv"
     p.write_text("Supplier,Total\nAcme,100\n")

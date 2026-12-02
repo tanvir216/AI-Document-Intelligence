@@ -78,6 +78,11 @@ def _line_items(text):
         re.MULTILINE)
     for m in pat.finditer(text):
         desc = m.group(1).strip()
+        if "|" in desc:
+            # The "description" swallowed pipe separators: this is a
+            # multi-column header/values row (e.g. a spreadsheet row), not
+            # a line item.
+            continue
         if re.search(r"subtotal|total|tax|invoice|date|supplier|customer|description|item",
                      desc, re.IGNORECASE):
             continue
@@ -155,9 +160,7 @@ def extract_invoice(text: str) -> dict:
             inv_date = m.group(1)
     inv_date = _parse_date(inv_date) if inv_date else None
 
-    supplier = pairs.get("supplier") or _find_label_value(text, ["supplier", "from", "vendor", "billed by", "seller"])
-    if not supplier and "সদর দপ্তর, বাংলাদেশ পুলিশ" in text:
-        supplier = "সদর দপ্তর, বাংলাদেশ পুলিশ"
+    supplier = pairs.get("supplier") or _find_label_value(text, ["supplier", "from", "vendor", "billed by", "seller", "ব্যাংক", "bank"])
     customer = pairs.get("customer") or _find_label_value(text, ["customer", "bill to", "billed to", "buyer", "client"])
 
     subtotal = _money(pairs["subtotal"]) if pairs.get("subtotal") else _find_amount(text, ["subtotal", "sub total", "net amount"])
@@ -167,11 +170,9 @@ def extract_invoice(text: str) -> dict:
         m = re.search(r"মোট\s*(?:\(অংকে\))?\s*=\s*([\d,]+(?:\.\d{1,2})?)", text)
         if m:
             total = _money(m.group(1))
-    # A challan is a single payment with no tax breakdown: total is the
-    # whole amount, so subtotal = total and tax = 0 (not an invented value,
-    # it is the same single amount stated in the document).
-    if is_challan and total is not None and subtotal is None:
-        subtotal, tax = total, 0.0
+    # A challan is a single payment with no tax breakdown: if no subtotal/tax
+    # labels exist, subtotal and tax stay None (never invented) — validation
+    # then flags the document NEEDS_REVIEW for the missing subtotal/tax.
     # 'Total' regex can catch the subtotal line first if labels overlap; prefer
     # the last 'Total' occurrence when several exist.
     totals = re.findall(r"\b(?:grand\s+)?total\b\s*[:\-]?\s*[$€£¥]?\s*([\d,]+(?:\.\d{2})?)",

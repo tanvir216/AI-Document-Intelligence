@@ -12,12 +12,14 @@ import os
 from .config import OPENAI_API_KEY, OPENAI_MODEL
 from .database import SessionLocal
 from .extraction import extract_invoice
-from .llm import extract_with_llm
+from .llm import extract_with_llm, merge_llm_extraction
 from .models import Document, ExtractionResult, ProcessingHistory, ValidationError
 from .processing import ProcessingError, extract_text
-from .validation import validate_extraction
+from .validation import cross_document_check, validate_extraction
 
 logger = logging.getLogger(__name__)
+
+MAX_ATTEMPTS = 3
 
 
 def _history(db, doc_id, event, detail=None):
@@ -25,38 +27,54 @@ def _history(db, doc_id, event, detail=None):
 
 
 def process_document(doc_id: int):
+    """Process one document, retrying transient failures up to 3 attempts.
+
+    Each attempt is recorded in ProcessingHistory (processing_started,
+    attempt_failed, completed/failed). A ProcessingError (corrupt/unreadable
+    file) is permanent and is NOT retried; unexpected exceptions are retried.
+    """
+    for attempt in range(1, MAX_ATTEMPTS + 1):
+        if _process_once(doc_id, attempt):
+            return
+        if attempt < MAX_ATTEMPTS:
+            logger.warning("Retrying document %s (attempt %d/%d)",
+                           doc_id, attempt + 1, MAX_ATTEMPTS)
+    # All attempts exhausted: _process_once already marked the doc FAILED.
+
+
+def _process_once(doc_id: int, attempt: int = 1) -> bool:
+    """One attempt. Returns True if the document reached a terminal state
+    (COMPLETED / NEEDS_REVIEW / FAILED-permanent), False if it should be retried."""
     db = SessionLocal()
     try:
         doc = db.query(Document).filter(Document.id == doc_id).first()
         if not doc:
-            return
+            return True
         doc.status = "PROCESSING"
-        _history(db, doc_id, "processing_started")
+        _history(db, doc_id, "processing_started", f"attempt {attempt}/{MAX_ATTEMPTS}")
         db.commit()
         try:
             text, meta = extract_text(doc.stored_path, doc.filename)
             doc.extracted_text = text
             doc.page_count = meta.get("page_count")
         except ProcessingError as exc:
+            # Permanent failure (corrupt/unreadable file): do not retry.
             doc.status = "FAILED"
             doc.error_message = str(exc)
             _history(db, doc_id, "failed", str(exc))
             db.commit()
-            return
+            return True
 
         ext = extract_invoice(text)
         if OPENAI_API_KEY:
             llm_ext = extract_with_llm(text, OPENAI_API_KEY, OPENAI_MODEL)
             if llm_ext:
-                # LLM fills only fields the rule-based extractor missed.
-                for k, v in llm_ext.items():
-                    if k in ("extractor", "confidence", "field_confidences"):
-                        continue
-                    if ext.get(k) in (None, "", []) and v not in (None, "", []):
-                        ext[k] = v
-                ext["extractor"] = "llm-assisted"
+                ext = merge_llm_extraction(ext, llm_ext)
 
         errors = validate_extraction(ext, db=db, document_id=doc_id)
+        # Cross-document verification (PDF-PDF / PDF-Excel): same invoice
+        # number in another file with different date/supplier/amounts.
+        errors += cross_document_check(ext, db, document_id=doc_id)
         ext["needs_review"] = bool(errors)
 
         # Replace previous results (reprocess path).
@@ -79,16 +97,18 @@ def process_document(doc_id: int):
         _history(db, doc_id, "completed",
                  f"extractor={ext.get('extractor')} confidence={ext.get('confidence')} errors={len(errors)}")
         db.commit()
+        return True
     except Exception as exc:  # last-resort guard: never crash the worker
-        logger.exception("Processing failed for document %s", doc_id)
+        logger.exception("Processing failed for document %s (attempt %d)", doc_id, attempt)
         try:
             doc = db.query(Document).filter(Document.id == doc_id).first()
             if doc:
                 doc.status = "FAILED"
                 doc.error_message = str(exc)
-                _history(db, doc_id, "failed", str(exc))
+                _history(db, doc_id, "attempt_failed", f"attempt {attempt}: {exc}")
                 db.commit()
         except Exception:
             db.rollback()
+        return False  # transient failure: caller retries (up to MAX_ATTEMPTS)
     finally:
         db.close()

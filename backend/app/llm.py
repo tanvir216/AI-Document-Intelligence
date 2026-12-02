@@ -20,6 +20,29 @@ SYSTEM_PROMPT = (
 )
 
 
+def merge_llm_extraction(rule_ext: dict, llm_ext: dict | None) -> dict:
+    """Merge LLM output into a rule-based extraction.
+
+    The LLM fills ONLY fields the rule-based extractor missed (None/""/[]).
+    It never overrides a rule-based value. Returns the merged dict (a copy
+    of rule_ext) with extractor="llm-assisted" when anything was filled.
+    A None/empty llm_ext leaves rule_ext unchanged.
+    """
+    if not llm_ext:
+        return rule_ext
+    merged = dict(rule_ext)
+    filled = False
+    for k, v in llm_ext.items():
+        if k in ("extractor", "confidence", "field_confidences"):
+            continue
+        if merged.get(k) in (None, "", []) and v not in (None, "", []):
+            merged[k] = v
+            filled = True
+    if filled:
+        merged["extractor"] = "llm-assisted"
+    return merged
+
+
 def extract_with_llm(text: str, api_key: str, model: str = "gpt-4o-mini") -> dict | None:
     try:
         from openai import OpenAI

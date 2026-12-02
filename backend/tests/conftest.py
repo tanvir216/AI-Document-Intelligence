@@ -7,6 +7,15 @@ import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
+from app.rate_limit import reset_limits
+
+
+@pytest.fixture(autouse=True)
+def _reset_rate_limits():
+    reset_limits()
+    yield
+    reset_limits()
+
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from app.database import Base, get_db  # noqa: E402

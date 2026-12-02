@@ -44,13 +44,15 @@ def detect_file_type(filename: str) -> str:
 
 
 def _preprocess_image_for_ocr(image):
-    """Grayscale + simple threshold to help OCR on poor-quality scans."""
-    from PIL import ImageOps
+    """Grayscale + upscale + autocontrast + sharpen to help OCR on poor scans."""
+    from PIL import ImageFilter, ImageOps
     g = image.convert("L")
     # Upscale small images — OCR accuracy improves noticeably.
     if g.width < 1200:
-        g = g.resize((g.width * 2, g.height * 2))
-    return ImageOps.autocontrast(g)
+        scale = max(2, 1200 // max(g.width, 1))
+        g = g.resize((g.width * scale, g.height * scale))
+    g = ImageOps.autocontrast(g)
+    return g.filter(ImageFilter.UnsharpMask(radius=2, percent=120, threshold=3))
 
 
 def _tesseract_cmd():
@@ -132,7 +134,21 @@ def extract_image_text(path: str) -> str:
     from PIL import Image
     try:
         with Image.open(path) as img:
-            text = ocr_image(img)
+            # TIFFs can hold many frames (pages): OCR every frame, not just
+            # the first, and join the text.
+            frames = []
+            try:
+                while True:
+                    frames.append(img.copy())
+                    img.seek(img.tell() + 1)
+            except EOFError:
+                pass
+            if not frames:
+                frames = [img.copy()]
+            parts = [ocr_image(f) for f in frames]
+            text = "\n".join(p for p in parts if p.strip())
+    except ProcessingError:
+        raise
     except Exception as exc:
         raise ProcessingError(f"Could not read image: {exc}") from exc
     if not text.strip():
@@ -181,7 +197,20 @@ def extract_text(path: str, filename: str) -> tuple[str, dict]:
         text, pages = extract_pdf_text(path)
         return text, {"page_count": pages}
     if ftype == "image":
-        return extract_image_text(path), {"page_count": 1}
+        text = extract_image_text(path)
+        try:
+            from PIL import Image
+            with Image.open(path) as _im:
+                frames = 1
+                try:
+                    while True:
+                        _im.seek(_im.tell() + 1)
+                        frames += 1
+                except EOFError:
+                    pass
+        except Exception:
+            frames = 1
+        return text, {"page_count": frames}
     if ftype == "spreadsheet":
         text, sheets = extract_spreadsheet_text(path)
         return text, {"page_count": sheets}
