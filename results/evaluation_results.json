@@ -67,8 +67,34 @@
     "line_items": 1.0
   },
   "overall_accuracy": 1.0,
-  "avg_processing_time_s": 0.228,
-  "total_processing_time_s": 5.482,
+  "field_accuracy_scope": "successful documents only; failed documents contribute no field scores",
+  "overall_accuracy_including_failures": 0.9583,
+  "line_item_detail_accuracy": {
+    "description": 1.0,
+    "quantity": 1.0,
+    "unit_price": 1.0,
+    "amount": 1.0
+  },
+  "line_item_detail_counts": {
+    "description": {
+      "correct": 46,
+      "total": 46
+    },
+    "quantity": {
+      "correct": 46,
+      "total": 46
+    },
+    "unit_price": {
+      "correct": 46,
+      "total": 46
+    },
+    "amount": {
+      "correct": 46,
+      "total": 46
+    }
+  },
+  "avg_processing_time_s": 0.395,
+  "total_processing_time_s": 9.471,
   "details": [
     {
       "file": "invoice_01.pdf",
@@ -86,7 +112,7 @@
         "line_items": true
       },
       "validation_errors": 0,
-      "time_s": 0.196
+      "time_s": 0.448
     },
     {
       "file": "invoice_02.pdf",
@@ -104,7 +130,7 @@
         "line_items": true
       },
       "validation_errors": 0,
-      "time_s": 0.003
+      "time_s": 0.002
     },
     {
       "file": "invoice_03.pdf",
@@ -338,7 +364,7 @@
         "line_items": true
       },
       "validation_errors": 0,
-      "time_s": 0.604
+      "time_s": 3.512
     },
     {
       "file": "invoice_16.xlsx",
@@ -392,7 +418,7 @@
         "line_items": true
       },
       "validation_errors": 0,
-      "time_s": 0.89
+      "time_s": 1.173
     },
     {
       "file": "invoice_19.png",
@@ -410,7 +436,7 @@
         "line_items": true
       },
       "validation_errors": 0,
-      "time_s": 0.895
+      "time_s": 0.989
     },
     {
       "file": "invoice_20.png",
@@ -428,7 +454,7 @@
         "line_items": true
       },
       "validation_errors": 0,
-      "time_s": 0.911
+      "time_s": 1.011
     },
     {
       "file": "invoice_21.pdf",
@@ -446,7 +472,7 @@
         "line_items": true
       },
       "validation_errors": 0,
-      "time_s": 0.967
+      "time_s": 0.803
     },
     {
       "file": "invoice_22.png",
@@ -464,7 +490,7 @@
         "line_items": true
       },
       "validation_errors": 0,
-      "time_s": 0.911
+      "time_s": 0.976
     },
     {
       "file": "invoice_23.pdf",
