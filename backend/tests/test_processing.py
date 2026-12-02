@@ -49,7 +49,7 @@ def test_truncated_pdf_file_from_dataset():
     import os
     path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
         os.path.abspath(__file__)))), "data", "evaluation",
-        "invoice_23-corrupt.pdf")
+        "invoice_23.pdf")
     if not os.path.exists(path):
         pytest.skip("corrupt evaluation file not generated yet")
     with pytest.raises(ProcessingError):

@@ -145,7 +145,7 @@ def extract_invoice(text: str) -> dict:
 
     inv_no = pairs.get("invoice number")
     if not inv_no:
-        m = re.search(r"(?:invoice|challan)\s*(?:no\.?|number|#|id)\s*[:#\-]?\s*([A-Za-z0-9][A-Za-z0-9\-/]{2,30})",
+        m = re.search(r"(?:invoice|challan|bill)\s*(?:no\.?|number|#|id)\s*[:#\-]?\s*([A-Za-z0-9][A-Za-z0-9\-/]{2,30})",
                       text, re.IGNORECASE)
         if not m:
             m = re.search(r"চালান নং[:\s]*([0-9][0-9\-]{2,30})", text)

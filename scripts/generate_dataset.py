@@ -97,8 +97,8 @@ def write_xlsx(inv, path):
     wb.save(path)
 
 
-def write_png(inv, path):
-    from PIL import Image, ImageDraw, ImageFont
+def write_png(inv, path, blur=0.0):
+    from PIL import Image, ImageDraw, ImageFilter, ImageFont
     try:
         font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 26)
     except Exception:
@@ -110,7 +110,70 @@ def write_png(inv, path):
     for line in lines:
         d.text((30, y), line, fill="black", font=font)
         y += 42
+    if blur:
+        img = img.filter(ImageFilter.GaussianBlur(blur))
     img.save(path)
+
+
+def write_scanned_pdf(inv, path):
+    """A 'scanned' PDF: the invoice is rendered as an image and embedded,
+    so there is no digital text layer — the OCR path must read it."""
+    from reportlab.lib.pagesizes import A4
+    from reportlab.pdfgen import canvas
+    tmp_png = path + ".tmp.png"
+    write_png(inv, tmp_png)
+    c = canvas.Canvas(path, pagesize=A4)
+    c.drawImage(tmp_png, 40, 120, width=520, height=640,
+                preserveAspectRatio=True, mask="auto")
+    c.save()
+    os.remove(tmp_png)
+
+
+def write_blurry_png(inv, path):
+    write_png(inv, path, blur=1.6)
+
+
+def write_corrupt_pdf(inv, path):
+    """Truncated PDF: valid header, then garbage / cut off mid-stream.
+    Must be counted as a failure by evaluate.py, never a crash."""
+    from reportlab.lib.pagesizes import A4
+    from reportlab.pdfgen import canvas
+    tmp = path + ".tmp.pdf"
+    write_pdf(inv, tmp)
+    with open(tmp, "rb") as f:
+        data = f.read()
+    os.remove(tmp)
+    with open(path, "wb") as f:
+        f.write(data[: len(data) // 3])  # keep header, drop most of the body
+        f.write(b"\x00\xff\xfe garbage")
+
+
+def different_layout_text(inv):
+    """Same fields, different order and labels: 'Bill No', 'Amount Due',
+    supplier first as 'From', no 'Invoice Number' label at all."""
+    lines = ["PAYMENT REQUEST",
+             f"From: {inv['supplier_name']}",
+             f"Bill No: {inv['invoice_number']}",
+             f"Date: {inv['invoice_date']}",
+             f"Billed To: {inv['customer_name']}",
+             "Item | Qty | Price | Amount"]
+    for l in inv["line_items"]:
+        lines.append(f"{l['description']} | {l['quantity']} | {l['unit_price']:.2f} | {l['amount']:.2f}")
+    lines += [f"Net Amount: ${inv['subtotal']:.2f}",
+              f"VAT: ${inv['tax']:.2f}",
+              f"Amount Due: ${inv['total']:.2f}"]
+    return "\n".join(lines)
+
+
+def write_different_layout_pdf(inv, path):
+    from reportlab.lib.pagesizes import A4
+    from reportlab.pdfgen import canvas
+    c = canvas.Canvas(path, pagesize=A4)
+    y = 780
+    for line in different_layout_text(inv).split("\n"):
+        c.drawString(72, y, line)
+        y -= 22
+    c.save()
 
 
 def main():
@@ -119,13 +182,31 @@ def main():
         if f.startswith("invoice_"):
             os.remove(os.path.join(OUT, f))
     truth = []
-    specs = ([("pdf", write_pdf)] * 10 + [("csv", write_csv)] * 4 +
-             [("xlsx", write_xlsx)] * 3 + [("png", write_png)] * 3)
-    for i, (ext, writer) in enumerate(specs):
+    specs = ([("pdf", write_pdf, "digital_pdf")] * 10
+             + [("csv", write_csv, "csv")] * 4
+             + [("xlsx", write_xlsx, "xlsx")] * 3
+             + [("png", write_png, "image_ocr")] * 3)
+    for i, (ext, writer, category) in enumerate(specs):
         inv = make_invoice(i)
         fname = f"invoice_{i+1:02d}.{ext}"
         writer(inv, os.path.join(OUT, fname))
-        truth.append({"file": fname, **inv})
+        truth.append({"file": fname, "category": category, **inv})
+    # Hard categories (21-24): scanned PDF, blurry image, corrupt file,
+    # different-layout invoice. These are the honest stress test.
+    hard = [
+        (21, "pdf", write_scanned_pdf, "scanned_pdf"),
+        (22, "png", write_blurry_png, "blurry_image"),
+        (23, "pdf", write_corrupt_pdf, "corrupt_file"),
+        (24, "pdf", write_different_layout_pdf, "different_layout"),
+    ]
+    for i, ext, writer, category in hard:
+        inv = make_invoice(i - 1)
+        # Different-layout uses a supplier/labels the standard templates never use.
+        if category == "different_layout":
+            inv["supplier_name"] = "Riverbank Traders Ltd"
+        fname = f"invoice_{i:02d}.{ext}"
+        writer(inv, os.path.join(OUT, fname))
+        truth.append({"file": fname, "category": category, **inv})
     with open(os.path.join(OUT, "ground_truth.json"), "w") as f:
         json.dump(truth, f, indent=2)
     print(f"Generated {len(truth)} invoices in {OUT}")

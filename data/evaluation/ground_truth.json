@@ -1,6 +1,7 @@
 [
   {
     "file": "invoice_01.pdf",
+    "category": "digital_pdf",
     "invoice_number": "INV-2026-001",
     "invoice_date": "2026-11-01",
     "supplier_name": "Acme Supplies Ltd",
@@ -20,6 +21,7 @@
   },
   {
     "file": "invoice_02.pdf",
+    "category": "digital_pdf",
     "invoice_number": "INV-2026-002",
     "invoice_date": "2026-11-02",
     "supplier_name": "Globex Corp",
@@ -45,6 +47,7 @@
   },
   {
     "file": "invoice_03.pdf",
+    "category": "digital_pdf",
     "invoice_number": "INV-2026-003",
     "invoice_date": "2026-11-03",
     "supplier_name": "Initech LLC",
@@ -76,6 +79,7 @@
   },
   {
     "file": "invoice_04.pdf",
+    "category": "digital_pdf",
     "invoice_number": "INV-2026-004",
     "invoice_date": "2026-11-04",
     "supplier_name": "Umbrella Trading",
@@ -101,6 +105,7 @@
   },
   {
     "file": "invoice_05.pdf",
+    "category": "digital_pdf",
     "invoice_number": "INV-2026-005",
     "invoice_date": "2026-11-05",
     "supplier_name": "Stark Industries",
@@ -132,6 +137,7 @@
   },
   {
     "file": "invoice_06.pdf",
+    "category": "digital_pdf",
     "invoice_number": "INV-2026-006",
     "invoice_date": "2026-11-06",
     "supplier_name": "Wayne Enterprises",
@@ -157,6 +163,7 @@
   },
   {
     "file": "invoice_07.pdf",
+    "category": "digital_pdf",
     "invoice_number": "INV-2026-007",
     "invoice_date": "2026-11-07",
     "supplier_name": "Hooli Inc",
@@ -176,6 +183,7 @@
   },
   {
     "file": "invoice_08.pdf",
+    "category": "digital_pdf",
     "invoice_number": "INV-2026-008",
     "invoice_date": "2026-11-08",
     "supplier_name": "Pied Piper Ltd",
@@ -201,6 +209,7 @@
   },
   {
     "file": "invoice_09.pdf",
+    "category": "digital_pdf",
     "invoice_number": "INV-2026-009",
     "invoice_date": "2026-11-09",
     "supplier_name": "Acme Supplies Ltd",
@@ -232,6 +241,7 @@
   },
   {
     "file": "invoice_10.pdf",
+    "category": "digital_pdf",
     "invoice_number": "INV-2026-010",
     "invoice_date": "2026-11-10",
     "supplier_name": "Globex Corp",
@@ -257,6 +267,7 @@
   },
   {
     "file": "invoice_11.csv",
+    "category": "csv",
     "invoice_number": "INV-2026-011",
     "invoice_date": "2026-11-11",
     "supplier_name": "Initech LLC",
@@ -282,6 +293,7 @@
   },
   {
     "file": "invoice_12.csv",
+    "category": "csv",
     "invoice_number": "INV-2026-012",
     "invoice_date": "2026-11-12",
     "supplier_name": "Umbrella Trading",
@@ -307,6 +319,7 @@
   },
   {
     "file": "invoice_13.csv",
+    "category": "csv",
     "invoice_number": "INV-2026-013",
     "invoice_date": "2026-11-13",
     "supplier_name": "Stark Industries",
@@ -332,6 +345,7 @@
   },
   {
     "file": "invoice_14.csv",
+    "category": "csv",
     "invoice_number": "INV-2026-014",
     "invoice_date": "2026-11-14",
     "supplier_name": "Wayne Enterprises",
@@ -357,6 +371,7 @@
   },
   {
     "file": "invoice_15.xlsx",
+    "category": "xlsx",
     "invoice_number": "INV-2026-015",
     "invoice_date": "2026-11-15",
     "supplier_name": "Hooli Inc",
@@ -382,6 +397,7 @@
   },
   {
     "file": "invoice_16.xlsx",
+    "category": "xlsx",
     "invoice_number": "INV-2026-016",
     "invoice_date": "2026-11-16",
     "supplier_name": "Pied Piper Ltd",
@@ -401,6 +417,7 @@
   },
   {
     "file": "invoice_17.xlsx",
+    "category": "xlsx",
     "invoice_number": "INV-2026-017",
     "invoice_date": "2026-11-17",
     "supplier_name": "Acme Supplies Ltd",
@@ -426,6 +443,7 @@
   },
   {
     "file": "invoice_18.png",
+    "category": "image_ocr",
     "invoice_number": "INV-2026-018",
     "invoice_date": "2026-11-18",
     "supplier_name": "Globex Corp",
@@ -457,6 +475,7 @@
   },
   {
     "file": "invoice_19.png",
+    "category": "image_ocr",
     "invoice_number": "INV-2026-019",
     "invoice_date": "2026-11-19",
     "supplier_name": "Initech LLC",
@@ -482,6 +501,7 @@
   },
   {
     "file": "invoice_20.png",
+    "category": "image_ocr",
     "invoice_number": "INV-2026-020",
     "invoice_date": "2026-11-20",
     "supplier_name": "Umbrella Trading",
@@ -502,6 +522,110 @@
         "quantity": 1,
         "unit_price": 180.0,
         "amount": 180.0
+      }
+    ]
+  },
+  {
+    "file": "invoice_21.pdf",
+    "category": "scanned_pdf",
+    "invoice_number": "INV-2026-021",
+    "invoice_date": "2026-11-21",
+    "supplier_name": "Stark Industries",
+    "customer_name": "Northwind Traders",
+    "subtotal": 200.0,
+    "tax": 20.0,
+    "total": 220.0,
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Widget A",
+        "quantity": 2,
+        "unit_price": 100.0,
+        "amount": 200.0
+      }
+    ]
+  },
+  {
+    "file": "invoice_22.png",
+    "category": "blurry_image",
+    "invoice_number": "INV-2026-022",
+    "invoice_date": "2026-11-22",
+    "supplier_name": "Wayne Enterprises",
+    "customer_name": "Contoso Ltd",
+    "subtotal": 660.0,
+    "tax": 66.0,
+    "total": 726.0,
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Monitor 24in",
+        "quantity": 1,
+        "unit_price": 180.0,
+        "amount": 180.0
+      },
+      {
+        "description": "Service Hours",
+        "quantity": 4,
+        "unit_price": 120.0,
+        "amount": 480.0
+      }
+    ]
+  },
+  {
+    "file": "invoice_23.pdf",
+    "category": "corrupt_file",
+    "invoice_number": "INV-2026-023",
+    "invoice_date": "2026-11-23",
+    "supplier_name": "Hooli Inc",
+    "customer_name": "Fabrikam Inc",
+    "subtotal": 371.5,
+    "tax": 37.15,
+    "total": 408.65,
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Cable Set",
+        "quantity": 1,
+        "unit_price": 25.0,
+        "amount": 25.0
+      },
+      {
+        "description": "Service Hours",
+        "quantity": 1,
+        "unit_price": 120.0,
+        "amount": 120.0
+      },
+      {
+        "description": "Gadget X",
+        "quantity": 3,
+        "unit_price": 75.5,
+        "amount": 226.5
+      }
+    ]
+  },
+  {
+    "file": "invoice_24.pdf",
+    "category": "different_layout",
+    "invoice_number": "INV-2026-024",
+    "invoice_date": "2026-11-24",
+    "supplier_name": "Riverbank Traders Ltd",
+    "customer_name": "Adventure Works",
+    "subtotal": 551.0,
+    "tax": 55.1,
+    "total": 606.1,
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Widget A",
+        "quantity": 4,
+        "unit_price": 100.0,
+        "amount": 400.0
+      },
+      {
+        "description": "Gadget X",
+        "quantity": 2,
+        "unit_price": 75.5,
+        "amount": 151.0
       }
     ]
   }
