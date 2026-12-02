@@ -81,10 +81,10 @@ export default function App() {
     <div className="app">
       <header><h1>AI Document Intelligence</h1><p>Upload invoices — extract, validate, search.</p></header>
       {stats && <div className="stats">
-        <span>Total: <b>{stats.total_documents}</b></span>
-        <span>Needs review: <b>{stats.needs_review}</b></span>
-        <span>Avg confidence: <b>{stats.avg_confidence ?? '—'}</b></span>
-        <span>Total amount: <b>{stats.total_amount}</b></span>
+        <div className="stat"><span>Total documents</span><b>{stats.total_documents}</b></div>
+        <div className="stat"><span>Needs review</span><b>{stats.needs_review}</b></div>
+        <div className="stat"><span>Avg confidence</span><b>{stats.avg_confidence ?? '—'}</b></div>
+        <div className="stat"><span>Total amount</span><b>{stats.total_amount}</b></div>
       </div>}
       {notice && <div className="notice">{notice}</div>}
 
@@ -92,7 +92,7 @@ export default function App() {
         onDragLeave={() => setDragOver(false)}
         onDrop={e => { e.preventDefault(); setDragOver(false); onFiles([...e.dataTransfer.files]) }}>
         <h2>Upload documents</h2>
-        <p className={dragOver ? 'drop active' : 'drop'}>Drag &amp; drop PDF, JPG, PNG, TIFF, XLSX, XLS or CSV files here, or</p>
+        <p className={dragOver ? 'drop active' : 'drop'}><b>Drag &amp; drop files here</b><br />PDF, JPG, PNG, TIFF, XLSX, XLS or CSV — or choose files below</p>
         <input type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.tif,.tiff,.xlsx,.xls,.csv"
           onChange={e => onFiles([...e.target.files])} />
       </section>
@@ -101,7 +101,7 @@ export default function App() {
         <form onSubmit={doSearch} className="search">
           <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search filename, supplier, invoice no, text…" />
           <label><input type="checkbox" checked={semantic} onChange={e => setSemantic(e.target.checked)} /> Semantic search</label>
-          <button type="submit">Search</button>
+          <button type="submit" className="primary">Search</button>
           {searchResults !== null && <button type="button" onClick={() => { setSearchResults(null); setQuery('') }}>Clear</button>}
         </form>
         <label>Status filter&nbsp;
@@ -147,7 +147,7 @@ export default function App() {
             {['subtotal', 'tax', 'total'].map(k => (
               <label key={k}>{k}<input type="number" step="0.01" value={form[k] ?? ''} onChange={e => setForm({ ...form, [k]: e.target.value })} /></label>))}
           </div>
-          <button onClick={saveCorrection}>Save correction</button>{' '}
+          <button onClick={saveCorrection} className="primary">Save correction</button>{' '}
           <button onClick={() => setSelected(null)}>Close</button>
           {selected.extracted_text && <><h3>Extracted text</h3><pre className="text">{selected.extracted_text}</pre></>}
         </section>
