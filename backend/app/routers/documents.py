@@ -1,10 +1,3 @@
-"""Document API router: upload, list, detail, status, correction, reprocess, delete.
-
-Uploads are checked before the body is read in full: Content-Length is
-rejected over MAX_UPLOAD_MB with 413, the body is then streamed in chunks
-and aborted over the limit, and the content is validated by magic bytes
-(file_validation.py), not just by extension.
-"""
 import os
 import uuid
 
@@ -61,7 +54,6 @@ async def upload_documents(request: Request, background_tasks: BackgroundTasks,
                            db: Session = Depends(get_db)):
     if not files:
         raise HTTPException(400, "No files uploaded")
-    # Reject an oversized body before reading it (413, not 400).
     content_length = request.headers.get("content-length")
     if content_length is not None:
         try:
@@ -74,8 +66,6 @@ async def upload_documents(request: Request, background_tasks: BackgroundTasks,
         ext = os.path.splitext(f.filename or "")[1].lower()
         if ext not in ALLOWED_EXTS:
             raise HTTPException(400, f"Unsupported file type: {f.filename} ({ext or 'none'})")
-        # Stream-read in chunks; abort as soon as the limit is exceeded
-        # instead of loading the whole file into memory first.
         max_bytes = MAX_UPLOAD_MB * 1024 * 1024
         stored = f"{uuid.uuid4().hex}{ext}"
         path = os.path.join(UPLOAD_DIR, stored)
@@ -100,7 +90,6 @@ async def upload_documents(request: Request, background_tasks: BackgroundTasks,
         if size == 0:
             os.remove(path)
             raise HTTPException(400, f"Empty file: {f.filename}")
-        # Magic-byte check: a renamed .exe claiming to be a .pdf is rejected.
         with open(path, "rb") as fh:
             sample = fh.read(8192)
         try:
@@ -126,11 +115,6 @@ async def upload_documents(request: Request, background_tasks: BackgroundTasks,
 def list_documents(status: str | None = None, supplier: str | None = None,
                    q: str | None = None, skip: int = 0, limit: int = 20,
                    db: Session = Depends(get_db)):
-    """Paginated list: ?skip=0&limit=20 (max 100).
-    Response shape: {total, skip, limit, items: [DocumentOut, ...]}.
-    Status/supplier filters are pushed into the DB query; the free-text
-    `q` filter uses SQL LIKE over filename / extracted text / supplier /
-    invoice number instead of loading every row into Python."""
     skip = max(skip, 0)
     limit = min(max(limit, 1), 100)
     query = db.query(Document).order_by(Document.created_at.desc())
@@ -155,7 +139,6 @@ def list_documents(status: str | None = None, supplier: str | None = None,
 
 
 def _cross_group(db: Session, invoice_number: str) -> dict:
-    """One invoice_number group: its documents + matched/mismatched fields."""
     rows = (db.query(ExtractionResult)
             .join(Document, ExtractionResult.document_id == Document.id)
             .filter(ExtractionResult.invoice_number == invoice_number)
@@ -176,8 +159,6 @@ def _cross_group(db: Session, invoice_number: str) -> dict:
 
 @router.get("/cross-verification")
 def cross_verification(db: Session = Depends(get_db)):
-    """Group all extractions by invoice_number; for each group list the
-    documents and which fields match / mismatch across them."""
     numbers = [n for (n,) in db.query(ExtractionResult.invoice_number)
                .filter(ExtractionResult.invoice_number.isnot(None))
                .distinct().all()]
@@ -189,8 +170,6 @@ def cross_verification(db: Session = Depends(get_db)):
 
 @router.get("/{doc_id}/cross-check")
 def cross_check_document(doc_id: int, db: Session = Depends(get_db)):
-    """Cross-document check for one document: same invoice_number in other
-    files, with per-field mismatches (rule cross_document_mismatch)."""
     doc = _get_or_404(db, doc_id)
     if not doc.extraction or not doc.extraction.invoice_number:
         return {"document_id": doc_id, "invoice_number": None,
@@ -236,7 +215,6 @@ def correct_document(doc_id: int, patch: CorrectionIn, db: Session = Depends(get
     if patch.line_items is not None:
         changes["line_items"] = ("...", patch.line_items)
         e.line_items = [i.model_dump() for i in patch.line_items]
-    # Re-validate after correction and update review flag / status.
     ext = {"invoice_number": e.invoice_number, "invoice_date": e.invoice_date,
            "supplier_name": e.supplier_name, "customer_name": e.customer_name,
            "subtotal": e.subtotal, "tax": e.tax, "total": e.total,
@@ -272,11 +250,18 @@ def reprocess_document(doc_id: int, background_tasks: BackgroundTasks,
 @router.delete("/{doc_id}")
 def delete_document(doc_id: int, db: Session = Depends(get_db)):
     doc = _get_or_404(db, doc_id)
+    children = db.query(Document).filter(Document.parent_id == doc.id).all()
+    skip_ids = {doc.id} | {c.id for c in children}
+    still_used = (db.query(Document)
+                  .filter(Document.stored_path == doc.stored_path,
+                          ~Document.id.in_(skip_ids)).count())
     try:
-        if doc.stored_path and os.path.exists(doc.stored_path):
+        if not still_used and doc.stored_path and os.path.exists(doc.stored_path):
             os.remove(doc.stored_path)
     except OSError:
         pass
+    for c in children:
+        db.delete(c)
     db.delete(doc)
     db.commit()
     return {"deleted": doc_id}

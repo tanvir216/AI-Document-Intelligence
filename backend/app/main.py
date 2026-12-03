@@ -1,12 +1,5 @@
-# Path: backend/app/main.py
-"""FastAPI app: health, stats, search, document router. OpenAPI at /docs.
-
-Security: CORS restricted to ALLOWED_ORIGINS (default localhost:5173),
-in-memory rate limiting, optional X-API-Key auth when API_KEY is set,
-upload size + magic-byte checks live in routers/documents.py.
-Startup recovery: documents stuck in UPLOADED/PROCESSING are requeued.
-"""
 from contextlib import asynccontextmanager
+import threading
 
 from fastapi import Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -23,9 +16,8 @@ from .search import keyword_search, semantic_search
 
 Base.metadata.create_all(bind=engine)
 
-@asynccontextmanager
-async def lifespan(app: FastAPI):
 
+def _requeue_stuck():
     from . import pipeline as _pipeline
     from .pipeline import process_document
     db = _pipeline.SessionLocal()
@@ -43,6 +35,11 @@ async def lifespan(app: FastAPI):
             process_document(doc_id)
         except Exception:
             pass
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    threading.Thread(target=_requeue_stuck, daemon=True).start()
     yield
 
 app = FastAPI(title="AI Document Intelligence System",
@@ -55,8 +52,6 @@ app.middleware("http")(rate_limit_middleware)
 
 @app.middleware("http")
 async def api_key_middleware(request: Request, call_next):
-    """Optional API-key auth: if API_KEY is set, /api/* needs X-API-Key.
-    Default off, so local dev works without a key. /health stays public."""
     if API_KEY and request.url.path.startswith("/api/"):
         if request.headers.get("x-api-key") != API_KEY:
             return JSONResponse({"detail": "Missing or invalid X-API-Key header"},
@@ -84,7 +79,6 @@ def stats(db: Session = Depends(get_db)):
             "total_amount": round(float(total_amount), 2) if total_amount else 0.0}
 
 def _paginate(query, skip: int, limit: int):
-    """Clamp pagination params and return (total, items). limit max 100."""
     skip = max(skip, 0)
     limit = min(max(limit, 1), 100)
     total = query.count()
@@ -95,20 +89,6 @@ def search(q: str = "", supplier: str = "", status: str = "",
            min_total: float | None = None, max_total: float | None = None,
            semantic: bool = False, skip: int = 0, limit: int = 20,
            db: Session = Depends(get_db)):
-    """Keyword / TF-IDF semantic search. Paginated: ?skip=0&limit=20 (max 100).
-    Response: {query, semantic, total, skip, limit, results: [...]}.
-    Status/supplier/total filters are pushed into the DB query.
-    FIX (audit 2026-12-03): when `q` is given, filtering + ranking run over
-    ALL documents matching the DB filters FIRST, and pagination is applied
-    to the ranked results afterwards. The old code paginated the DB query
-    (default limit 20) before keyword/semantic ranking, so a match sitting
-    beyond the first page could never be found. `total` is now the number
-    of documents matching `q`, not the pre-search page size.
-    With no `q`, the DB query is still paginated directly (no ranking to do).
-    Note: ranking in Python over all filtered rows is fine at assignment
-    scale; for thousands of documents/day in production, push the keyword
-    filter into SQL (see list_documents) and use a vector index for
-    semantic search (docs/architecture.md)."""
     skip = max(skip, 0)
     limit = min(max(limit, 1), 100)
     query = db.query(Document).order_by(Document.created_at.desc())

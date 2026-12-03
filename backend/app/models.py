@@ -1,8 +1,3 @@
-"""Database models.
-
-Document 1—1 ExtractionResult, 1—N ValidationError, 1—N ProcessingHistory.
-See docs/database-schema.md for the full schema + ER description.
-"""
 from datetime import datetime
 from sqlalchemy import (Column, Integer, String, Float, Text, DateTime,
                         ForeignKey, Boolean, JSON)
@@ -19,14 +14,15 @@ class Document(Base):
     stored_path = Column(String(1024), nullable=False)
     content_type = Column(String(128), nullable=True)
     file_size = Column(Integer, nullable=True)
-    # UPLOADED | PROCESSING | COMPLETED | FAILED | NEEDS_REVIEW
     status = Column(String(32), default="UPLOADED", index=True)
-    file_type = Column(String(16), nullable=True)  # pdf / image / xlsx / csv
+    file_type = Column(String(16), nullable=True)
     page_count = Column(Integer, nullable=True)
     extracted_text = Column(Text, nullable=True)
     error_message = Column(Text, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow, index=True)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    parent_id = Column(Integer, ForeignKey("documents.id", ondelete="CASCADE"),
+                       nullable=True, index=True)
 
     extraction = relationship("ExtractionResult", back_populates="document",
                               uselist=False, cascade="all, delete-orphan")
@@ -50,10 +46,10 @@ class ExtractionResult(Base):
     tax = Column(Float, nullable=True)
     total = Column(Float, nullable=True)
     currency = Column(String(8), nullable=True)
-    line_items = Column(JSON, nullable=True)  # list of {description, quantity, unit_price, amount}
-    confidence = Column(Float, default=0.0)   # 0..1 overall confidence
+    line_items = Column(JSON, nullable=True)
+    confidence = Column(Float, default=0.0)
     field_confidences = Column(JSON, nullable=True)
-    extractor = Column(String(32), default="rule-based")  # rule-based | llm
+    extractor = Column(String(32), default="rule-based")
     needs_review = Column(Boolean, default=False, index=True)
     raw_json = Column(JSON, nullable=True)
 
@@ -67,9 +63,9 @@ class ValidationError(Base):
     document_id = Column(Integer, ForeignKey("documents.id", ondelete="CASCADE"),
                          nullable=False, index=True)
     field = Column(String(128), nullable=True)
-    rule = Column(String(128), nullable=False)   # e.g. missing_field, total_mismatch
+    rule = Column(String(128), nullable=False)
     message = Column(Text, nullable=False)
-    severity = Column(String(16), default="error")  # error | warning
+    severity = Column(String(16), default="error")
     created_at = Column(DateTime, default=datetime.utcnow)
 
     document = relationship("Document", back_populates="validation_errors")
@@ -81,7 +77,7 @@ class ProcessingHistory(Base):
     id = Column(Integer, primary_key=True, index=True)
     document_id = Column(Integer, ForeignKey("documents.id", ondelete="CASCADE"),
                          nullable=False, index=True)
-    event = Column(String(128), nullable=False)  # uploaded / processing_started / completed / failed / corrected / reprocessed
+    event = Column(String(128), nullable=False)
     detail = Column(Text, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow, index=True)
 
