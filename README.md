@@ -9,6 +9,7 @@ Live demo:
 - Frontend: https://ai-document-intelligence-lilac-five.vercel.app
 - Backend: https://ai-document-intelligence-xgkn.onrender.com
 - GitHub: https://github.com/tanvir216/AI-Document-Intelligence
+- Walkthrough video: https://drive.google.com/file/d/1VlecIWf16wULSzMSxaGXw7pnDLHR0SQJ/view?usp=sharing
 
 ## Quick start
 
@@ -184,5 +185,7 @@ data/evaluation/    labeled synthetic dataset (24 docs) + ground_truth.json
 ```
 
 ## Walkthrough video
+
+Watch online: https://drive.google.com/file/d/1VlecIWf16wULSzMSxaGXw7pnDLHR0SQJ/view?usp=sharing
 
 `docs/walkthrough.mp4` — a real screen recording of the working app (backend and frontend running locally, 2:21, 1.6 MB): uploading the 7 sample invoices, a COMPLETED document, a NEEDS_REVIEW document, search, and a manual correction. See `docs/walkthrough-script.md` for the shot list.
